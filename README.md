@@ -2,7 +2,7 @@
 
 ### 1. The source database
 
-The source is a PostgreSQL database hosted on Supabase, in the `shop` schema. This is the **source ERD**, which describes the transactional (OLTP) system you will read from. Your own **warehouse ERD** (the star schema) is something you design in Part B.
+The source is a PostgreSQL database hosted on Supabase, in the `shop` schema. This is the **source ERD**, which describes the transactional (OLTP) system we will read from.
 
 ```mermaid
 erDiagram
