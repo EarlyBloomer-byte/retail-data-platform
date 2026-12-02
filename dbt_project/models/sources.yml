@@ -1,0 +1,29 @@
+version: 2
+
+sources:
+  - name: retail_source
+    description: "Raw retail data loaded by the Python ingestion pipeline."
+    database: retail_dw
+    schema: staging
+
+    tables:
+      - name: categories
+        description: "Product category records."
+
+      - name: customers
+        description: "Customer information."
+
+      - name: addresses
+        description: "Customer address records."
+
+      - name: products
+        description: "Retail product catalogue."
+
+      - name: orders
+        description: "Customer order records."
+
+      - name: order_items
+        description: "Individual products and quantities within orders."
+
+      - name: payments
+        description: "Payment transactions associated with orders."

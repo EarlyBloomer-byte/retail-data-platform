@@ -1,0 +1,42 @@
+# Online Retail Data Platform - dbt configuration
+
+name: 'online_retail_dbt'
+version: '1.0.0'
+config-version: 2
+
+# Keep this unchanged because it matches ~/.dbt/profiles.yml
+profile: 'dbt_project'
+
+# Project directories
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+# Directories removed by dbt clean
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# Model configurations
+models:
+  online_retail_dbt:
+
+    # Cleaned and standardised staging models
+    staging:
+      +materialized: view
+
+    # Business-ready analytical models
+    marts:
+      +materialized: table
+
+    # Disable automatically generated example models
+    example:
+      +enabled: false
+
+# Seed configurations
+seeds:
+  online_retail_dbt:
+    +quote_columns: false

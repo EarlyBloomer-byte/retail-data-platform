@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: "Cleaned and standardised customer records."
+
+    columns:
+      - name: customer_id
+        description: "Unique identifier for each customer."
+        data_tests:
+          - not_null
+          - unique
+
+      - name: first_name
+        description: "Customer's cleaned first name."
+        data_tests:
+          - not_null
+
+      - name: last_name
+        description: "Customer's cleaned last name."
+        data_tests:
+          - not_null
