@@ -1,11 +1,9 @@
-
 from sqlalchemy import MetaData, Table, text, delete
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 
 from src.db import get_source_engine, get_warehouse_engine
 
 
-# Tables and their primary keys
 TABLES = {
     "categories": "category_id",
     "customers": "customer_id",
@@ -16,7 +14,6 @@ TABLES = {
     "payments": "payment_id",
 }
 
-# Tables that will always be fully refreshed
 FULL_LOAD_TABLES = {
     "categories",
     "products",
@@ -25,12 +22,13 @@ FULL_LOAD_TABLES = {
 
 def load_table(table_name: str, chunk_size: int = 500) -> int:
     """
-    Extract records from Supabase and load them into local staging.
+    Load source records into local staging.
 
     Categories and products use full refresh.
     Other tables use incremental loading based on updated_at.
 
-    Returns the number of rows processed.
+    Future-dated records are loaded but cannot advance
+    the incremental watermark.
     """
 
     if table_name not in TABLES:
@@ -58,7 +56,6 @@ def load_table(table_name: str, chunk_size: int = 500) -> int:
             autoload_with=warehouse_engine
         )
 
-        # Read the previous watermark for incremental tables.
         previous_watermark = None
 
         if not is_full_load:
@@ -72,34 +69,66 @@ def load_table(table_name: str, chunk_size: int = 500) -> int:
                     {"table_name": table_name}
                 ).scalar_one_or_none()
 
-        # Build the source extraction query.
-        if is_full_load or previous_watermark is None:
-            source_query = text(
-                f'SELECT * FROM shop."{table_name}" '
-                f'ORDER BY "{primary_key}"'
-            )
-            query_parameters = {}
-
-        else:
-            source_query = text(
-                f'SELECT * FROM shop."{table_name}" '
-                f'WHERE updated_at >= :watermark '
-                f'ORDER BY updated_at, "{primary_key}"'
-            )
-            query_parameters = {
-                "watermark": previous_watermark
-            }
-
         print(f"\nLoading table: {table_name}")
 
         if is_full_load:
             print("Strategy: FULL REFRESH")
+
         else:
             print("Strategy: INCREMENTAL")
             print(f"Previous watermark: {previous_watermark}")
 
-        # Extract from source and load into the warehouse.
         with source_engine.connect() as source_connection:
+
+            # Use the source database clock as the time reference.
+            source_current_time = source_connection.execute(
+                text("SELECT CURRENT_TIMESTAMP")
+            ).scalar_one()
+
+            effective_watermark = previous_watermark
+
+            if not is_full_load and (
+                previous_watermark is not None
+                and previous_watermark > source_current_time
+            ):
+                print(
+                    "WARNING: Previous watermark is in the future. "
+                    "Recalculating a safe watermark."
+                )
+
+                effective_watermark = source_connection.execute(
+                    text(f"""
+                        SELECT MAX(updated_at)
+                        FROM shop."{table_name}"
+                        WHERE updated_at <= CURRENT_TIMESTAMP
+                    """)
+                ).scalar_one_or_none()
+
+                print(
+                    f"Recalculated watermark: {effective_watermark}"
+                )
+
+            # Keep the last safe watermark if no newer eligible
+            # records are found during this run.
+            if not is_full_load:
+                new_watermark = effective_watermark
+
+            if is_full_load or effective_watermark is None:
+                source_query = text(
+                    f'SELECT * FROM shop."{table_name}" '
+                    f'ORDER BY "{primary_key}"'
+                )
+                query_parameters = {}
+
+            else:
+                source_query = text(
+                    f'SELECT * FROM shop."{table_name}" '
+                    f'WHERE updated_at >= :watermark '
+                    f'ORDER BY updated_at, "{primary_key}"'
+                )
+                query_parameters = {
+                    "watermark": effective_watermark
+                }
 
             result = source_connection.execution_options(
                 stream_results=True
@@ -107,7 +136,6 @@ def load_table(table_name: str, chunk_size: int = 500) -> int:
 
             with warehouse_engine.begin() as warehouse_connection:
 
-                # Full refresh: remove existing records first.
                 if is_full_load:
                     warehouse_connection.execute(
                         delete(target_table)
@@ -121,20 +149,27 @@ def load_table(table_name: str, chunk_size: int = 500) -> int:
 
                     records = [dict(row) for row in batch]
 
-                    # Track the highest updated_at timestamp.
                     if not is_full_load:
-                        batch_watermark = max(
+
+                        # Only timestamps at or before the source
+                        # database clock can advance the watermark.
+                        eligible_timestamps = [
                             record["updated_at"]
                             for record in records
-                        )
+                            if record["updated_at"] <= source_current_time
+                        ]
 
-                        if (
-                            new_watermark is None
-                            or batch_watermark > new_watermark
-                        ):
-                            new_watermark = batch_watermark
+                        if eligible_timestamps:
+                            batch_watermark = max(
+                                eligible_timestamps
+                            )
 
-                    # Insert records or update existing records.
+                            if (
+                                new_watermark is None
+                                or batch_watermark > new_watermark
+                            ):
+                                new_watermark = batch_watermark
+
                     insert_statement = pg_insert(
                         target_table
                     ).values(records)
@@ -156,8 +191,7 @@ def load_table(table_name: str, chunk_size: int = 500) -> int:
 
                     rows_processed += len(records)
 
-                # Save the watermark only after successful extraction
-                # and loading. This is part of the same transaction.
+                # Save only the safe watermark after successful loading.
                 if not is_full_load and new_watermark is not None:
 
                     warehouse_connection.execute(
@@ -187,7 +221,8 @@ def load_table(table_name: str, chunk_size: int = 500) -> int:
         print(f"Rows processed: {rows_processed}")
 
         if not is_full_load:
-            print(f"New watermark: {new_watermark}")
+            print(f"New safe watermark: {new_watermark}")
+            print(f"Source database time: {source_current_time}")
 
         print(f"{table_name}: LOAD SUCCESSFUL")
 
@@ -204,4 +239,3 @@ def load_table(table_name: str, chunk_size: int = 500) -> int:
 
 if __name__ == "__main__":
     print("Table loader module is ready.")
-    print("Use a test script or pipeline runner to execute loads.")
