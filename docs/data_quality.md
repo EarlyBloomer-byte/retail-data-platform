@@ -472,9 +472,9 @@ is still to be documented after its execution.
 
 ---
 
-## 12. Recommendations for Downstream Transformation
+## 12. Downstream Transformation
 
-The following recommendations will guide the dbt transformation
+The following will guide the dbt transformation
 layer.
 
 1. Preserve raw source values in staging models.
@@ -512,5 +512,3 @@ execution tracking, file-based logging, and connection retry.
 
 The staging layer is therefore ready for the next phase:
 data transformation and analytical modelling with dbt.
-
-**Report status:** Initial assessment completed.
