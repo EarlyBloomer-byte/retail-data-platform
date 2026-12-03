@@ -1,8 +1,6 @@
 
--- =========================================================
 -- ONLINE RETAIL DATA PLATFORM
 -- INGESTION METADATA TABLES
--- =========================================================
 
 -- 1. Track pipeline execution history
 CREATE TABLE IF NOT EXISTS staging.pipeline_runs (

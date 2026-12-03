@@ -31,10 +31,7 @@ CREATE TABLE IF NOT EXISTS staging.customers (
     updated_at TIMESTAMPTZ NOT NULL
 );
 
-
--- =========================================================
 -- 4. ADDRESSES
--- =========================================================
 
 CREATE TABLE IF NOT EXISTS staging.addresses (
     address_id BIGINT PRIMARY KEY,
@@ -50,10 +47,7 @@ CREATE TABLE IF NOT EXISTS staging.addresses (
     updated_at TIMESTAMPTZ NOT NULL
 );
 
-
--- =========================================================
 -- 5. PRODUCTS
--- =========================================================
 
 CREATE TABLE IF NOT EXISTS staging.products (
     product_id BIGINT PRIMARY KEY,
@@ -67,10 +61,7 @@ CREATE TABLE IF NOT EXISTS staging.products (
     updated_at TIMESTAMPTZ NOT NULL
 );
 
-
--- =========================================================
 -- 6. ORDERS
--- =========================================================
 
 CREATE TABLE IF NOT EXISTS staging.orders (
     order_id BIGINT PRIMARY KEY,
@@ -83,10 +74,7 @@ CREATE TABLE IF NOT EXISTS staging.orders (
     updated_at TIMESTAMPTZ NOT NULL
 );
 
-
--- =========================================================
 -- 7. ORDER ITEMS
--- =========================================================
 
 CREATE TABLE IF NOT EXISTS staging.order_items (
     order_item_id BIGINT PRIMARY KEY,
@@ -99,10 +87,7 @@ CREATE TABLE IF NOT EXISTS staging.order_items (
     updated_at TIMESTAMPTZ NOT NULL
 );
 
-
--- =========================================================
 -- 8. PAYMENTS
--- =========================================================
 
 CREATE TABLE IF NOT EXISTS staging.payments (
     payment_id BIGINT PRIMARY KEY,
@@ -116,10 +101,7 @@ CREATE TABLE IF NOT EXISTS staging.payments (
     updated_at TIMESTAMPTZ NOT NULL
 );
 
-
--- =========================================================
 -- 9. INDEXES FOR INCREMENTAL LOADING
--- =========================================================
 
 CREATE INDEX IF NOT EXISTS idx_customers_updated_at
     ON staging.customers (updated_at);
