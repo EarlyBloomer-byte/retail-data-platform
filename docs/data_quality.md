@@ -470,6 +470,22 @@ is still to be documented after its execution.
 | Pipeline logging | PASS |
 | Connection retry | PASS |
 
+### Failure and Recovery Demonstration
+
+A controlled failure was introduced when the pipeline reached the
+customers table.
+
+- Run 5 was recorded with status `failed`.
+- The pipeline had successfully loaded 8 category records before failure.
+- The intentional error message was saved in the pipeline metadata.
+- A subsequent normal execution (Run 6) completed successfully.
+- Run 6 recorded 103 extracted and 103 loaded rows.
+
+An earlier execution (Run 4) remained in the `running` state without
+a completion record. During the audit, it was manually marked as
+failed with an explanatory message.
+
+This demonstrates failure recording and successful rerun recovery.
 ---
 
 ## 12. Downstream Transformation
