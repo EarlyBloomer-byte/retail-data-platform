@@ -1,0 +1,5 @@
+payment_status,status_group,is_successful
+successful,completed,true
+failed,unsuccessful,false
+pending,in_progress,false
+refunded,reversed,false
