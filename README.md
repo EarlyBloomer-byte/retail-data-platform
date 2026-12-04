@@ -493,7 +493,14 @@ dbt docs serve
 
 The documentation site includes model descriptions and the transformation lineage graph.
 
-## 14. Documentation
+## 14. To Launch the Dashboard
+From the project root, run
+
+```bash
+streamlit src/dashboard.py
+```
+
+## 15. Documentation
 
 Additional project documentation is available in the `docs/` directory.
 
@@ -504,7 +511,7 @@ Additional project documentation is available in the `docs/` directory.
 | `erd.md` | Source/staging and analytics warehouse ERDs |
 | `dbt_lineage.png` | Screenshot of the dbt lineage graph |
 
-## 15. Limitations and Considerations
+## 16. Limitations and Considerations
 
 - Some source records contain missing values.
 - Five order-item records have negative quantities; their business meaning requires further investigation.
@@ -516,7 +523,7 @@ Additional project documentation is available in the `docs/` directory.
 
 These limitations are documented to ensure that analytical findings are interpreted carefully.
 
-## 16. Conclusion
+## 17. Conclusion
 
 The Online Retail Data Platform demonstrates an end-to-end data engineering workflow using Python, PostgreSQL, and dbt.
 
