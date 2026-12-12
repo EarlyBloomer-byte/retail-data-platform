@@ -1,8 +1,7 @@
 import logging
 from pathlib import Path
 
-
-# Create the logs directory if it does not exist.
+# crreate the logs directory if it does not exist.
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 LOG_DIR = PROJECT_ROOT / "logs"
 LOG_DIR.mkdir(parents=True, exist_ok=True)
@@ -11,7 +10,7 @@ LOG_FILE = LOG_DIR / "pipeline.log"
 
 
 def get_logger(name: str = "retail_pipeline"):
-    """Configure and return the project logger."""
+    """ this is to configure and return the project logger."""
 
     logger = logging.getLogger(name)
     logger.setLevel(logging.INFO)

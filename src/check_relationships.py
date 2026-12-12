@@ -1,7 +1,5 @@
-
 from sqlalchemy import text
 from src.db import get_source_engine
-
 
 # Foreign key relationships to validate
 CHECKS = {

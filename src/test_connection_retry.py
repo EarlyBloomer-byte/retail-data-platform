@@ -1,7 +1,7 @@
 from src.db import create_database_engine
 
 # Deliberately invalid connection details.
-# This test does not modify your actual .env file.
+# This test does not modify actual .env file.
 TEST_DB = {
     "host": "localhost",
     "port": "5999",

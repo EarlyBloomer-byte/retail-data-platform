@@ -2,7 +2,6 @@ from sqlalchemy import text
 
 from src.db import get_source_engine
 
-
 def main():
     engine = get_source_engine()
 
