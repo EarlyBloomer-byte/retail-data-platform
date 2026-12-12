@@ -1,9 +1,7 @@
-
--- ONLINE RETAIL DATA PLATFORM
 -- WAREHOUSE STAGING TABLE DEFINITIONS
 -- Target database: retail_dw
 
--- 1. Create schemas
+-- 1. Schemas
 CREATE SCHEMA IF NOT EXISTS staging;
 CREATE SCHEMA IF NOT EXISTS analytics;
 

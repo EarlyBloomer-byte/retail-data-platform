@@ -1,7 +1,5 @@
 -- these queries were used in pgadmin4
-
--- PART A: to check for orphaned keys
--- Addresses referencing customers that do not exist
+-- PART A: to check for orphaned keys addresses referencing customers that do not exist
 SELECT
     'addresses.customer_id' AS relationship,
     COUNT(*) AS orphaned_records
